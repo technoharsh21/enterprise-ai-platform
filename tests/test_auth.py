@@ -100,3 +100,77 @@ def test_register_duplicate_email_database_constraint(
     ).first()
 
     assert existing_user is not None
+
+
+from datetime import datetime, timedelta, timezone
+
+import jwt
+
+from app.core.config import SECRET_KEY, ALGORITHM
+
+
+def test_get_current_user_with_expired_token(client):
+    expired_payload = {
+        "sub": "1",
+        "exp": datetime.now(timezone.utc) - timedelta(minutes=5)
+    }
+
+    expired_token = jwt.encode(
+        expired_payload,
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )
+
+    response = client.get(
+        "/api/auth/me",
+        headers={
+            "Authorization": f"Bearer {expired_token}"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Could not validate credentials"
+
+
+def test_get_current_user_with_invalid_token(client):
+    response = client.get(
+        "/api/auth/me",
+        headers={
+            "Authorization": "Bearer invalid.jwt.token"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Could not validate credentials"
+
+
+def test_get_current_user_with_inactive_account(
+    client,
+    db_session
+):
+    from app.models.user import User
+    from app.core.security import create_access_token
+
+    inactive_user = User(
+        email="inactive@example.com",
+        hashed_password="some_hashed_password",
+        is_active=False
+    )
+
+    db_session.add(inactive_user)
+    db_session.commit()
+    db_session.refresh(inactive_user)
+
+    token = create_access_token({
+        "sub": str(inactive_user.id)
+    })
+
+    response = client.get(
+        "/api/auth/me",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Could not validate credentials"

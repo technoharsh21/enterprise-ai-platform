@@ -1,18 +1,41 @@
 
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends
 
-from app.api.routes import health
-from app.api.routes import knowledge
-from app.api.routes import auth, health, knowledge
 from app.api.dependencies import get_current_user
 from app.models.user import User
+from app.api.routes import (
+    auth,
+    documents,
+    health,
+    knowledge,
+    rag,
+    search
+)
+import logging
+from rich.logging import RichHandler
 
-
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(message)s",
+    datefmt="[%X]",
+    handlers=[
+        RichHandler(
+            rich_tracebacks=True,
+            show_time=True,
+            show_level=True,
+            show_path=True,
+        )
+    ],
+    force=True,
+)
 
 app = FastAPI(
     title="Enterprise AI Knowledge Platform",
     description="Enterprise AI Knowledge and Workflow Platform API",
-    version="0.1.0"
+    version="0.1.0",
+    swagger_ui_parameters={
+        "persistAuthorization": True
+    }
 )
 
 
@@ -21,6 +44,7 @@ def home():
     return {
         "message": "Enterprise AI Platform API is running!"
     }
+
 
 @app.get("/api/auth/me")
 def get_me(
@@ -36,3 +60,6 @@ def get_me(
 app.include_router(health.router)
 app.include_router(knowledge.router)
 app.include_router(auth.router)
+app.include_router(documents.router)
+app.include_router(search.router)
+app.include_router(rag.router)

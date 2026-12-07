@@ -1,0 +1,133 @@
+[
+  {
+    "id": "rag_001",
+    "question": "How many weeks of FMLA leave are available to eligible employees?",
+    "expected_answer": "Up to 12 workweeks in a 12-month period for qualifying reasons. Up to 26 workweeks are available to care for a covered service member.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 6
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_002",
+    "question": "What are the eligibility requirements for FMLA leave?",
+    "expected_answer": "Employees must have worked for the company for at least 12 months, worked at least 1,250 hours in the preceding 12 months, and work at a site with 50 or more employees within 75 miles.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 6
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_003",
+    "question": "Which employees are covered by the military leave policy?",
+    "expected_answer": "All employees who serve in the National Guard, the Reserves, or any branch of the uniformed services, for training or active duty.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 9
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_004",
+    "question": "How much PTO do full-time employees earn?",
+    "expected_answer": "Full-time employees earn [number] hours of PTO each pay period, which is [number] days a year. The exact amounts are not specified in the template.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 11
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_005",
+    "question": "How does the handbook determine eligibility for employees with variable hours?",
+    "expected_answer": "The company looks back over a measurement period of [number] months. If the employee averaged full-time hours, they are eligible for the following stability period.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 45
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_011",
+    "question": "According to the information security policy, how must employees report phishing, lost devices, wrong recipients, and suspected security breaches?",
+    "expected_answer": "Employees must immediately report lost devices, phishing, wrong recipients, and suspected breaches to the designated contact. They should not attempt to fix the issue themselves. Good-faith reporting is protected.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 42
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_007",
+    "question": "What security requirements must employees follow when using personal devices for work?",
+    "expected_answer": "Employees must keep the operating system up to date, use a passcode or biometric lock with automatic locking after the specified number of minutes, enable device encryption, install only approved work apps, and must not jailbreak or root the device.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 39
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_008",
+    "question": "Does the company sell employee personal data, and who is allowed to access it?",
+    "expected_answer": "The company does not sell employee data. Access is limited to People Ops, payroll, managers when needed, and contracted service providers who process the data. Each person must have a business reason to access it.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 41
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_009",
+    "question": "What should employees do if they discover a phishing attempt or suspected security breach?",
+    "expected_answer": "Employees should immediately report phishing, lost devices, wrong recipients, or suspected breaches to the designated contact. They should not try to fix the incident themselves. Reporting in good faith will not result in blame.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 42
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_010",
+    "question": "What documentation is required when submitting an expense reimbursement claim?",
+    "expected_answer": "Employees must submit claims within the specified number of days, attach an itemized receipt for every item above the specified amount, and state the business purpose and who attended. Claims without a receipt may be refused.",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 48
+      }
+    ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_006",
+    "question": "What counts as overtime for non-exempt employees?",
+    "relevant_chunks": [
+      {
+        "document_name": "employee-handbook-template.pdf",
+        "chunk_index": 18
+      }
+    ],
+    "top_k": 5
+  }
+]
