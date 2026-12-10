@@ -3,6 +3,11 @@
     "id": "rag_001",
     "question": "How many weeks of FMLA leave are available to eligible employees?",
     "expected_answer": "Up to 12 workweeks in a 12-month period for qualifying reasons. Up to 26 workweeks are available to care for a covered service member.",
+    "expected_facts": [
+      "Up to 12 workweeks of leave for qualifying reasons in a 12-month period",
+      "Up to 26 workweeks to care for a covered service member"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -15,6 +20,12 @@
     "id": "rag_002",
     "question": "What are the eligibility requirements for FMLA leave?",
     "expected_answer": "Employees must have worked for the company for at least 12 months, worked at least 1,250 hours in the preceding 12 months, and work at a site with 50 or more employees within 75 miles.",
+    "expected_facts": [
+      "At least 12 months of employment",
+      "At least 1,250 hours worked in the preceding 12 months",
+      "Worksite with 50 or more employees within 75 miles"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -27,6 +38,13 @@
     "id": "rag_003",
     "question": "Which employees are covered by the military leave policy?",
     "expected_answer": "All employees who serve in the National Guard, the Reserves, or any branch of the uniformed services, for training or active duty.",
+    "expected_facts": [
+      "Employees serving in the National Guard are covered",
+      "Employees serving in the Reserves are covered",
+      "Members of any branch of the uniformed services are covered",
+      "Coverage includes training or active duty"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -39,6 +57,12 @@
     "id": "rag_004",
     "question": "How much PTO do full-time employees earn?",
     "expected_answer": "Full-time employees earn [number] hours of PTO each pay period, which is [number] days a year. The exact amounts are not specified in the template.",
+    "expected_facts": [
+      "Full-time employees accrue PTO each pay period",
+      "The exact number of PTO hours per pay period is not specified",
+      "The exact annual number of PTO days is not specified"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -51,6 +75,13 @@
     "id": "rag_005",
     "question": "How does the handbook determine eligibility for employees with variable hours?",
     "expected_answer": "The company looks back over a measurement period of [number] months. If the employee averaged full-time hours, they are eligible for the following stability period.",
+    "expected_facts": [
+      "Eligibility is determined using a measurement period",
+      "Average working hours are evaluated during the measurement period",
+      "Employees who meet the full-time average qualify for a following stability period",
+      "The exact measurement and stability period durations are not specified"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -60,13 +91,21 @@
     "top_k": 5
   },
   {
-    "id": "rag_011",
-    "question": "According to the information security policy, how must employees report phishing, lost devices, wrong recipients, and suspected security breaches?",
-    "expected_answer": "Employees must immediately report lost devices, phishing, wrong recipients, and suspected breaches to the designated contact. They should not attempt to fix the issue themselves. Good-faith reporting is protected.",
+    "id": "rag_006",
+    "question": "What counts as overtime for non-exempt employees?",
+    "expected_answer": "For non-exempt employees, overtime is any time worked above 40 hours in a fixed workweek. Hours are not averaged across two weeks. Paid leave may or may not count toward the 40-hour threshold, depending on the company's finalized policy. Overtime is paid at one and a half times the regular rate, as required by law. Exempt employees are not eligible for overtime pay.",
+    "expected_facts": [
+      "Overtime is work above 40 hours in a fixed workweek for non-exempt employees",
+      "Hours are not averaged across two weeks",
+      "Whether paid leave counts toward the 40-hour threshold depends on the finalized policy",
+      "Overtime is paid at one and a half times the regular rate",
+      "Exempt employees are not eligible for overtime pay"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
-        "chunk_index": 42
+        "chunk_index": 18
       }
     ],
     "top_k": 5
@@ -75,6 +114,15 @@
     "id": "rag_007",
     "question": "What security requirements must employees follow when using personal devices for work?",
     "expected_answer": "Employees must keep the operating system up to date, use a passcode or biometric lock with automatic locking after the specified number of minutes, enable device encryption, install only approved work apps, and must not jailbreak or root the device.",
+    "expected_facts": [
+      "Keep the device operating system up to date",
+      "Use a passcode or biometric lock",
+      "Enable automatic locking after the specified interval",
+      "Enable device encryption",
+      "Install only approved work applications",
+      "Do not jailbreak or root the device"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -87,6 +135,15 @@
     "id": "rag_008",
     "question": "Does the company sell employee personal data, and who is allowed to access it?",
     "expected_answer": "The company does not sell employee data. Access is limited to People Ops, payroll, managers when needed, and contracted service providers who process the data. Each person must have a business reason to access it.",
+    "expected_facts": [
+      "The company does not sell employee personal data",
+      "People Ops may access employee data",
+      "Payroll may access employee data",
+      "Managers may access it when needed",
+      "Contracted service providers may process the data",
+      "Every access must have a business reason"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -99,6 +156,14 @@
     "id": "rag_009",
     "question": "What should employees do if they discover a phishing attempt or suspected security breach?",
     "expected_answer": "Employees should immediately report phishing, lost devices, wrong recipients, or suspected breaches to the designated contact. They should not try to fix the incident themselves. Reporting in good faith will not result in blame.",
+    "expected_facts": [
+      "Immediately report phishing attempts",
+      "Immediately report suspected security breaches",
+      "Report to the designated contact",
+      "Do not attempt to fix the incident themselves",
+      "Good-faith reporting is protected"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -111,6 +176,14 @@
     "id": "rag_010",
     "question": "What documentation is required when submitting an expense reimbursement claim?",
     "expected_answer": "Employees must submit claims within the specified number of days, attach an itemized receipt for every item above the specified amount, and state the business purpose and who attended. Claims without a receipt may be refused.",
+    "expected_facts": [
+      "Submit expense claims within the specified deadline",
+      "Attach an itemized receipt for each item above the specified amount",
+      "State the business purpose",
+      "Identify who attended",
+      "Claims without a receipt may be refused"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
@@ -120,14 +193,52 @@
     "top_k": 5
   },
   {
-    "id": "rag_006",
-    "question": "What counts as overtime for non-exempt employees?",
+    "id": "rag_011",
+    "question": "According to the information security policy, how must employees report phishing, lost devices, wrong recipients, and suspected security breaches?",
+    "expected_answer": "Employees must immediately report lost devices, phishing, wrong recipients, and suspected breaches to the designated contact. They should not attempt to fix the issue themselves. Good-faith reporting is protected.",
+    "expected_facts": [
+      "Immediately report lost devices",
+      "Immediately report phishing",
+      "Immediately report messages sent to wrong recipients",
+      "Immediately report suspected security breaches",
+      "Report to the designated contact",
+      "Do not attempt to fix the issue themselves",
+      "Good-faith reporting is protected"
+    ],
+    "answerable": true,
     "relevant_chunks": [
       {
         "document_name": "employee-handbook-template.pdf",
-        "chunk_index": 18
+        "chunk_index": 42
       }
     ],
+    "top_k": 5
+  },
+  {
+    "id": "rag_012",
+    "question": "What was the company's total revenue last year?",
+    "expected_answer": null,
+    "expected_facts": [],
+    "answerable": false,
+    "relevant_chunks": [],
+    "top_k": 5
+  },
+  {
+    "id": "rag_013",
+    "question": "Who is the company's current CEO?",
+    "expected_answer": null,
+    "expected_facts": [],
+    "answerable": false,
+    "relevant_chunks": [],
+    "top_k": 5
+  },
+  {
+    "id": "rag_014",
+    "question": "What is the company's current stock market valuation?",
+    "expected_answer": null,
+    "expected_facts": [],
+    "answerable": false,
+    "relevant_chunks": [],
     "top_k": 5
   }
 ]

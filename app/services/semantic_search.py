@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.document import Document
 from app.models.document_chunk import DocumentChunk
 from app.services.embedding import generate_query_embedding
+from app.models.document_chunk import EMBEDDING_DIMENSIONS
 
 
 DEFAULT_TOP_K = 5
@@ -14,10 +15,14 @@ def semantic_search(
     db: Session,
     query: str,
     owner_id: int,
-    top_k: int = DEFAULT_TOP_K
+    top_k: int = DEFAULT_TOP_K,
+    query_embedding: list[float] | None = None,
 ) -> list[dict]:
     """
     Search the user's documents using vector similarity.
+
+    An optional pre-generated query embedding can be supplied
+    for retrieval techniques such as HyDE.
     """
 
     if not query or not query.strip():
@@ -26,15 +31,19 @@ def semantic_search(
     if top_k <= 0:
         raise ValueError("top_k must be greater than zero")
 
-    # Convert the user's question into a query embedding.
-    query_embedding = generate_query_embedding(query)
+    if query_embedding is None:
+        query_embedding = generate_query_embedding(query)
 
-    # Calculate cosine distance between the query and stored embeddings.
+    if len(query_embedding) != EMBEDDING_DIMENSIONS:
+        raise ValueError(
+            f"Expected {EMBEDDING_DIMENSIONS} dimensions, "
+            f"received {len(query_embedding)}"
+        )
+
     distance = DocumentChunk.embedding.cosine_distance(
         query_embedding
     ).label("distance")
 
-    # Search only documents belonging to the authenticated user.
     statement = (
         select(DocumentChunk, Document.original_filename, distance)
         .join(
