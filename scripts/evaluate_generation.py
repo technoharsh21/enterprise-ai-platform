@@ -1,6 +1,5 @@
 
 import json
-import re
 from pathlib import Path
 
 from rich.console import Console
@@ -8,6 +7,7 @@ from rich.table import Table
 
 from app.db.session import SessionLocal
 from app.services.rag import answer_question
+from app.services.generation_judge import evaluate_generation_batch
 
 
 console = Console()
@@ -30,44 +30,9 @@ def load_dataset():
         return json.load(file)
 
 
-def normalize_text(text):
-    """Normalize text for simple fact matching."""
-    text = text.lower()
-    text = re.sub(r"[^a-z0-9\s]", " ", text)
-    return " ".join(text.split())
-
-
-def calculate_fact_coverage(expected_facts, generated_answer):
-    """
-    Calculate the percentage of expected facts found
-    through normalized text matching.
-
-    This is a baseline metric, not semantic evaluation.
-    """
-    if not expected_facts:
-        return None, [], []
-
-    normalized_answer = normalize_text(generated_answer)
-
-    matched_facts = []
-    missing_facts = []
-
-    for fact in expected_facts:
-        normalized_fact = normalize_text(fact)
-
-        if normalized_fact in normalized_answer:
-            matched_facts.append(fact)
-        else:
-            missing_facts.append(fact)
-
-    coverage = len(matched_facts) / len(expected_facts)
-
-    return coverage, matched_facts, missing_facts
-
-
 def is_abstention(answer):
     """Check whether the generated answer indicates insufficient information."""
-    normalized_answer = normalize_text(answer)
+    normalized_answer = answer.lower()
 
     return any(
         phrase in normalized_answer
@@ -75,20 +40,53 @@ def is_abstention(answer):
     )
 
 
+def print_rag_010_context(result):
+    """Print final retrieved context for debugging rag_010."""
+
+    console.print(
+        "\n[bold yellow]========== RAG_010 RETRIEVED CONTEXT ==========[/bold yellow]"
+    )
+
+    context_chunks = result.get("context", [])
+
+    if not context_chunks:
+        console.print(
+            "[bold red]No context chunks were returned by the RAG pipeline.[/bold red]"
+        )
+
+    for index, chunk in enumerate(context_chunks, start=1):
+        console.print(f"\n[bold cyan]Context chunk {index}[/bold cyan]")
+        console.print(
+            f"[bold]Document:[/bold] {chunk.get('document_name', 'Unknown')}"
+        )
+        console.print(
+            f"[bold]Chunk index:[/bold] {chunk.get('chunk_index', 'Unknown')}"
+        )
+        console.print(
+            f"[bold]Content:[/bold]\n{chunk.get('content', '')}"
+        )
+
+    console.print(
+        "\n[bold yellow]========== END RAG_010 CONTEXT ==========[/bold yellow]"
+    )
+
+
 def evaluate():
     """Run generation evaluation against the actual RAG pipeline."""
 
     dataset = load_dataset()
-    db = SessionLocal()
 
     answerable_cases = 0
     unanswerable_cases = 0
     correct_answerability = 0
 
-    total_expected_facts = 0
-    total_matched_facts = 0
-
     case_results = []
+    failed_cases = []
+    judge_cases = []
+    judge_results = []
+    judge_failed = False
+
+    db = SessionLocal()
 
     try:
         for test_case in dataset:
@@ -100,10 +98,15 @@ def evaluate():
                     top_k=test_case["top_k"],
                 )
 
+                # Print diagnostic context for rag_010.
+                if test_case["id"] == "rag_010":
+                    print_rag_010_context(result)
+
                 answer = result["answer"]
                 expected_facts = test_case.get("expected_facts", [])
                 answerable = test_case.get("answerable", True)
 
+                # Evaluate answerability.
                 abstained = is_abstention(answer)
 
                 if answerable:
@@ -116,39 +119,27 @@ def evaluate():
                 if answerability_correct:
                     correct_answerability += 1
 
-                coverage, matched, missing = calculate_fact_coverage(
-                    expected_facts,
-                    answer,
-                )
-
-                if answerable and coverage is not None:
-                    total_expected_facts += len(expected_facts)
-                    total_matched_facts += len(matched)
+                # Collect answerable cases for semantic evaluation.
+                if answerable:
+                    judge_cases.append({
+                        "id": test_case["id"],
+                        "expected_facts": expected_facts,
+                        "answer": answer,
+                        "context": result.get("context", []),
+                    })
 
                 case_results.append({
                     "id": test_case["id"],
                     "answerable": answerable,
                     "answerability_correct": answerability_correct,
-                    "fact_coverage": coverage,
-                    "matched_facts": matched,
-                    "missing_facts": missing,
                     "answer": answer,
                 })
 
-                console.print(f"\n[bold cyan]{test_case['id']}[/bold cyan]")
+                console.print(
+                    f"\n[bold cyan]{test_case['id']}[/bold cyan]"
+                )
                 console.print(f"Question: {test_case['question']}")
                 console.print(f"Generated answer: {answer}")
-
-                if coverage is not None:
-                    console.print(
-                        f"Fact coverage: {coverage:.2%} "
-                        f"({len(matched)}/{len(expected_facts)})"
-                    )
-
-                if missing:
-                    console.print("[yellow]Missing facts:[/yellow]")
-                    for fact in missing:
-                        console.print(f"  - {fact}")
 
                 console.print(
                     f"Answerability: "
@@ -164,6 +155,11 @@ def evaluate():
                 )
 
             except Exception as exc:
+                failed_cases.append({
+                    "id": test_case["id"],
+                    "error": str(exc),
+                })
+
                 console.print(
                     f"\n[bold red]{test_case['id']} failed:[/bold red] {exc}"
                 )
@@ -171,37 +167,163 @@ def evaluate():
     finally:
         db.close()
 
-    console.print("\n[bold green]Generation Evaluation Summary[/bold green]")
+    # Run semantic generation evaluation.
+    if judge_cases:
+        console.print(
+            "\n[bold cyan]Running LLM-as-a-Judge evaluation...[/bold cyan]"
+        )
+
+        try:
+            judge_results = evaluate_generation_batch(judge_cases)
+
+        except Exception as exc:
+            judge_failed = True
+
+            console.print(
+                f"\n[bold red]Generation judge failed:[/bold red] {exc}"
+            )
+            console.print(
+                "[yellow]RAG evaluation results are preserved. "
+                "Only judge metrics are unavailable for this run.[/yellow]"
+            )
+
+    # Calculate semantic evaluation metrics.
+    total_judged_facts = 0
+    total_conveyed_facts = 0
+    total_supported_facts = 0
+    total_unsupported_claims = 0
+
+    for judge_result in judge_results:
+        fact_results = judge_result["fact_results"]
+
+        total_judged_facts += len(fact_results)
+
+        total_conveyed_facts += sum(
+            fact["conveyed"] for fact in fact_results
+        )
+
+        total_supported_facts += sum(
+            fact["supported"] for fact in fact_results
+        )
+
+        total_unsupported_claims += len(
+            judge_result["unsupported_claims"]
+        )
+
+    semantic_fact_coverage = (
+        total_conveyed_facts / total_judged_facts
+        if total_judged_facts else 0
+    )
+
+    expected_fact_support_rate = (
+        total_supported_facts / total_judged_facts
+        if total_judged_facts else 0
+    )
+
+    # Print individual judge results.
+    if judge_results:
+        console.print(
+            "\n[bold cyan]Semantic Evaluation Results[/bold cyan]"
+        )
+
+        for judge_result in judge_results:
+            console.print(
+                f"\n[bold]{judge_result['id']}[/bold]"
+            )
+
+            for fact in judge_result["fact_results"]:
+                status = (
+                    "[green]Conveyed[/green]"
+                    if fact["conveyed"]
+                    else "[red]Missing[/red]"
+                )
+
+                support = (
+                    "[green]Supported[/green]"
+                    if fact["supported"]
+                    else "[red]Unsupported[/red]"
+                )
+
+                console.print(
+                    f"Fact {fact['fact_index']}: "
+                    f"{status} | {support}"
+                )
+                console.print(
+                    f"Explanation: {fact['explanation']}"
+                )
+
+            if judge_result["unsupported_claims"]:
+                console.print(
+                    "[yellow]Unsupported claims:[/yellow]"
+                )
+
+                for claim in judge_result["unsupported_claims"]:
+                    console.print(f"  - {claim}")
+
+    # Generate final evaluation report.
+    console.print(
+        "\n[bold green]Generation Evaluation Summary[/bold green]"
+    )
 
     table = Table()
     table.add_column("Metric")
     table.add_column("Result", justify="right")
 
-    total_cases = answerable_cases + unanswerable_cases
+    total_successful_cases = len(case_results)
 
     answerability_accuracy = (
-        correct_answerability / total_cases
-        if total_cases
-        else 0
+        correct_answerability / total_successful_cases
+        if total_successful_cases else 0
     )
 
-    overall_fact_coverage = (
-        total_matched_facts / total_expected_facts
-        if total_expected_facts
-        else 0
-    )
-
-    table.add_row("Total successful cases", str(len(case_results)))
+    table.add_row("Total dataset cases", str(len(dataset)))
+    table.add_row("Successful RAG cases", str(total_successful_cases))
+    table.add_row("Failed RAG cases", str(len(failed_cases)))
     table.add_row("Answerable cases", str(answerable_cases))
     table.add_row("Unanswerable cases", str(unanswerable_cases))
-    table.add_row("Answerability accuracy", f"{answerability_accuracy:.2%}")
-    table.add_row("Fact coverage", f"{overall_fact_coverage:.2%}")
     table.add_row(
-        "Matched expected facts",
-        f"{total_matched_facts}/{total_expected_facts}",
+        "Answerability accuracy",
+        f"{answerability_accuracy:.2%}",
+    )
+    table.add_row("Judge cases evaluated", str(len(judge_results)))
+    table.add_row(
+        "Semantic fact coverage",
+        f"{semantic_fact_coverage:.2%}",
+    )
+    table.add_row(
+        "Expected-fact support rate",
+        f"{expected_fact_support_rate:.2%}",
+    )
+    table.add_row(
+        "Expected facts evaluated",
+        str(total_judged_facts),
+    )
+    table.add_row(
+        "Facts conveyed",
+        f"{total_conveyed_facts}/{total_judged_facts}",
+    )
+    table.add_row(
+        "Facts supported",
+        f"{total_supported_facts}/{total_judged_facts}",
+    )
+    table.add_row(
+        "Unsupported claims",
+        str(total_unsupported_claims),
+    )
+    table.add_row(
+        "Judge execution",
+        "Failed" if judge_failed else "Completed",
     )
 
     console.print(table)
+
+    if failed_cases:
+        console.print("\n[bold red]Failed RAG Cases[/bold red]")
+
+        for failed_case in failed_cases:
+            console.print(
+                f"{failed_case['id']}: {failed_case['error']}"
+            )
 
 
 if __name__ == "__main__":
