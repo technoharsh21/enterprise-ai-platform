@@ -1,5 +1,8 @@
 
+import logging
+
 from fastapi import FastAPI, Depends
+from rich.logging import RichHandler
 
 from app.api.dependencies import get_current_user
 from app.models.user import User
@@ -9,10 +12,13 @@ from app.api.routes import (
     health,
     knowledge,
     rag,
-    search
+    search,
+    tenants,
+    tenant_members,
+    invoices,
+    payments,
 )
-import logging
-from rich.logging import RichHandler
+
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -29,13 +35,14 @@ logging.basicConfig(
     force=True,
 )
 
+
 app = FastAPI(
     title="Enterprise AI Knowledge Platform",
     description="Enterprise AI Knowledge and Workflow Platform API",
     version="0.1.0",
     swagger_ui_parameters={
         "persistAuthorization": True
-    }
+    },
 )
 
 
@@ -48,12 +55,12 @@ def home():
 
 @app.get("/api/auth/me")
 def get_me(
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     return {
         "id": current_user.id,
         "email": current_user.email,
-        "is_active": current_user.is_active
+        "is_active": current_user.is_active,
     }
 
 
@@ -63,3 +70,7 @@ app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(search.router)
 app.include_router(rag.router)
+app.include_router(tenants.router)
+app.include_router(tenant_members.router)
+app.include_router(invoices.router)
+app.include_router(payments.router)

@@ -1,3 +1,4 @@
+
 from sqlalchemy import Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -11,26 +12,31 @@ class User(BaseModel):
         String(255),
         unique=True,
         index=True,
-        nullable=False
+        nullable=False,
     )
 
     hashed_password: Mapped[str] = mapped_column(
         String(255),
-        nullable=False
+        nullable=False,
     )
 
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
-        nullable=False
+        nullable=False,
     )
 
     knowledge_items: Mapped[list["Knowledge"]] = relationship(
         back_populates="owner",
-        cascade="all, delete-orphan"
+        cascade="all, delete-orphan",
     )
 
     documents: Mapped[list["Document"]] = relationship(
-    back_populates="owner",
-    cascade="all, delete-orphan"
-)
+        back_populates="owner",
+        cascade="all, delete-orphan",
+    )
+
+    tenant_memberships: Mapped[list["TenantMembership"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
